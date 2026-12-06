@@ -1119,6 +1119,12 @@ namespace TaskFlow.Data.Migrations
                     b.Property<int>("Priority")
                         .HasColumnType("int");
 
+                    b.Property<byte[]>("RowVersion")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("rowversion");
+
                     b.Property<DateTime?>("StartDate")
                         .HasColumnType("datetime2");
 
@@ -1937,7 +1943,7 @@ namespace TaskFlow.Data.Migrations
                     b.HasOne("TaskFlow.Data.Entities.Project", "Project")
                         .WithMany("Boards")
                         .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Project");
@@ -1948,7 +1954,7 @@ namespace TaskFlow.Data.Migrations
                     b.HasOne("TaskFlow.Data.Entities.Board", "Board")
                         .WithMany("Columns")
                         .HasForeignKey("BoardId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Board");
@@ -2040,13 +2046,13 @@ namespace TaskFlow.Data.Migrations
                     b.HasOne("TaskFlow.Data.Entities.Project", "Project")
                         .WithMany("Members")
                         .HasForeignKey("ProjectId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("TaskFlow.Data.Entities.ApplicationUser", "User")
                         .WithMany("ProjectMemberships")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Project");
@@ -2329,7 +2335,7 @@ namespace TaskFlow.Data.Migrations
                     b.HasOne("TaskFlow.Data.Entities.Workspace", "Workspace")
                         .WithMany("Teams")
                         .HasForeignKey("WorkspaceId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.Navigation("Workspace");
@@ -2340,13 +2346,13 @@ namespace TaskFlow.Data.Migrations
                     b.HasOne("TaskFlow.Data.Entities.Team", "Team")
                         .WithMany("Members")
                         .HasForeignKey("TeamId")
-                        .OnDelete(DeleteBehavior.Restrict)
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("TaskFlow.Data.Entities.ApplicationUser", "User")
                         .WithMany("TeamMemberships")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Team");
@@ -2426,7 +2432,7 @@ namespace TaskFlow.Data.Migrations
                     b.HasOne("TaskFlow.Data.Entities.ApplicationUser", "User")
                         .WithMany("WorkspaceMemberships")
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.HasOne("TaskFlow.Data.Entities.Workspace", "Workspace")

@@ -29,30 +29,6 @@ public interface IProjectService
         string name,
         string? description);
 
-    Task<IReadOnlyList<ProjectMemberItem>> GetProjectMembersAsync(
-        Guid projectId,
-        string userId);
-
-    Task<ProjectMemberOperationResult> AddProjectMemberAsync(
-        Guid projectId,
-        string actorUserId,
-        string email,
-        ProjectRole role);
-
-    Task<ProjectMemberOperationResult> UpdateProjectMemberRoleAsync(
-        Guid projectId,
-        Guid membershipId,
-        string actorUserId,
-        ProjectRole role);
-
-    Task<ProjectMemberOperationResult> DeactivateProjectMemberAsync(
-        Guid projectId,
-        Guid membershipId,
-        string actorUserId);
-    Task<bool> CanManageProjectMembersAsync(
-    Guid projectId,
-    string userId);
-
     // Whether the user may edit, change the status of, or archive the project.
     Task<bool> CanManageProjectAsync(
         Guid projectId,

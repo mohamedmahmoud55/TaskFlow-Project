@@ -2,8 +2,8 @@
 using Microsoft.EntityFrameworkCore;
 using TaskFlow.Data.Context;
 using TaskFlow.Data.Entities;
-using TaskFlow.Data.Enums;
 using TaskFlow.Services.Boards.Models;
+using TaskFlow.Services.Projects;
 
 namespace TaskFlow.Services.Boards;
 
@@ -20,46 +20,11 @@ public sealed class BoardService : IBoardService
     // Authorization helpers
     // ---------------------------------------------------------
 
-    private IQueryable<Project> GetAccessibleProjects(string userId)
-    {
-        return _dbContext.Projects
-            .Where(project =>
-                !project.IsArchived &&
-                !project.Team.IsArchived &&
-                !project.Team.Workspace.IsArchived &&
-                (
-                    project.Team.Workspace.Members.Any(member =>
-                        member.UserId == userId &&
-                        member.IsActive &&
-                        (member.Role == WorkspaceRole.Owner ||
-                         member.Role == WorkspaceRole.Admin))
-                    ||
-                    project.Members.Any(member =>
-                        member.UserId == userId &&
-                        member.IsActive)
-                ));
-    }
+    private IQueryable<Project> GetAccessibleProjects(string userId) =>
+        _dbContext.Projects.ReadableBy(userId);
 
-    private IQueryable<Project> GetManageableProjects(string userId)
-    {
-        return _dbContext.Projects
-            .Where(project =>
-                !project.IsArchived &&
-                !project.Team.IsArchived &&
-                !project.Team.Workspace.IsArchived &&
-                (
-                    project.Team.Workspace.Members.Any(member =>
-                        member.UserId == userId &&
-                        member.IsActive &&
-                        (member.Role == WorkspaceRole.Owner ||
-                         member.Role == WorkspaceRole.Admin))
-                    ||
-                    project.Members.Any(member =>
-                        member.UserId == userId &&
-                        member.IsActive &&
-                        member.Role == ProjectRole.Manager)
-                ));
-    }
+    private IQueryable<Project> GetManageableProjects(string userId) =>
+        _dbContext.Projects.ManageableBy(userId);
 
     private async Task<bool> CanManageBoardAsync(
         Guid boardId,

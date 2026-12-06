@@ -1,16 +1,30 @@
 
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
+using System.Threading.RateLimiting;
 using TaskFlow.Data.Context;
 using TaskFlow.Data.Entities;
 using TaskFlow.Services.Boards;
 using TaskFlow.Services.Projects;
 using TaskFlow.Services.Security;
 using TaskFlow.Services.Tasks;
+using TaskFlow.Services.Tasks.Checklists;
+using TaskFlow.Services.Tasks.Comments;
+using TaskFlow.Services.Tasks.Subtasks;
+using TaskFlow.Services.Tasks.Labels;
+using TaskFlow.Services.Notifications;
+using TaskFlow.Services.Activity;
+using TaskFlow.Services.Tasks.TimeTracking;
+using TaskFlow.Services.Tasks.Search;
+using TaskFlow.Services.Tasks.Duplication;
 using TaskFlow.Services.Teams;
 using TaskFlow.Services.Workspaces;
 using TaskFlow.Services.Tasks.Assignments;
+using TaskFlow.Services.Reporting;
+using TaskFlow.Web.Security;
+using TaskFlow.Web.Health;
 
 namespace TaskFlow.Web
 {
@@ -40,15 +54,48 @@ namespace TaskFlow.Web
             builder.Services.AddScoped<IWorkspaceService, WorkspaceService>();
             builder.Services.AddScoped<ITeamService, TeamService>();
             builder.Services.AddScoped<IProjectService, ProjectService>();
+             builder.Services.AddScoped<IProjectMemberService, ProjectMemberService>();
            
             builder.Services.AddScoped<IBoardService, BoardService>();
             builder.Services.AddScoped<ITaskService, TaskService>();
-           builder.Services.AddScoped<ITaskAssignmentService,TaskAssignmentService>();
+             builder.Services.AddScoped<IChecklistService, ChecklistService>();
+             builder.Services.AddScoped<ITaskCommentService, TaskCommentService>();
+             builder.Services.AddScoped<ISubtaskService, SubtaskService>();
+             builder.Services.AddScoped<ILabelService, LabelService>();
+             builder.Services.AddScoped<INotificationService, NotificationService>();
+             builder.Services.AddScoped<ActivityRecorder>();
+             builder.Services.AddScoped<ITimeTrackingService, TimeTrackingService>();
+             builder.Services.AddScoped<ITaskSearchService, TaskSearchService>();
+             builder.Services.AddScoped<ITaskDuplicationService, TaskDuplicationService>();
+            builder.Services.AddScoped<ITaskAssignmentService, TaskAssignmentService>();
+             builder.Services.AddScoped<IReportingService, ReportingService>();
+            builder.Services.AddHostedService<DueDateNotificationWorker>();
+             builder.Services.AddRateLimiter(options =>
+             {
+                 options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+                 options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(context =>
+                     RateLimitPartition.GetFixedWindowLimiter(
+                         context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                         _ => new FixedWindowRateLimiterOptions
+                         {
+                             PermitLimit = 120,
+                             Window = TimeSpan.FromMinutes(1),
+                             QueueLimit = 0
+                         }));
+             });
             // Database Configuration
             builder.Services.AddDbContext<ApplicationDbContext>(options =>
                 options.UseSqlServer(
                     builder.Configuration.GetConnectionString("DefaultConnection")
                 ));
+             builder.Services.AddHealthChecks()
+                 .AddCheck<ApplicationDbHealthCheck>("database");
+
+             if (string.IsNullOrWhiteSpace(builder.Configuration.GetConnectionString("DefaultConnection")))
+             {
+                 throw new InvalidOperationException(
+                     "ConnectionStrings:DefaultConnection must be configured.");
+             }
 
             // ASP.NET Core Identity Configuration
             builder.Services
@@ -62,6 +109,7 @@ namespace TaskFlow.Web
                     options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
                     options.Lockout.MaxFailedAccessAttempts = 5;
                     options.Lockout.AllowedForNewUsers = true;
+                     options.SignIn.RequireConfirmedAccount = false;
                 })
                 .AddEntityFrameworkStores<ApplicationDbContext>()
                 .AddDefaultTokenProviders();
@@ -71,9 +119,21 @@ namespace TaskFlow.Web
                 options.LoginPath = "/Account/Login";
                 options.AccessDeniedPath = "/Home/AccessDenied";
                 options.SlidingExpiration = true;
+                 options.Cookie.HttpOnly = true;
+                 options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                 options.Cookie.SameSite = SameSiteMode.Lax;
             });
             // Add MVC services
-            builder.Services.AddControllersWithViews();
+             builder.Services.AddControllersWithViews(options =>
+             {
+                 options.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+             });
+             builder.Services.AddAuthorization(options =>
+             {
+                 options.FallbackPolicy = new Microsoft.AspNetCore.Authorization.AuthorizationPolicyBuilder()
+                     .RequireAuthenticatedUser()
+                     .Build();
+             });
 
             var app = builder.Build();
 
@@ -88,10 +148,16 @@ namespace TaskFlow.Web
             app.UseStatusCodePagesWithReExecute("/Home/Status", "?code={0}");
 
             app.UseHttpsRedirection();
+             app.UseMiddleware<SecurityHeadersMiddleware>();
+             app.UseRateLimiter();
             app.UseRouting();
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseStaticFiles();
+
+            app.MapHealthChecks("/health").AllowAnonymous();
 
             app.MapStaticAssets();
 

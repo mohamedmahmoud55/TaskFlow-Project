@@ -28,7 +28,7 @@ public class TeamConfiguration : IEntityTypeConfiguration<Team>
         builder.HasOne(t => t.Workspace)
             .WithMany(w => w.Teams)
             .HasForeignKey(t => t.WorkspaceId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Index for searching teams by workspace and name
         builder.HasIndex(t => new { t.WorkspaceId, t.Name });

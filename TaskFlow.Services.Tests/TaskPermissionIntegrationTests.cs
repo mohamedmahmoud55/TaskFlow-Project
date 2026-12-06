@@ -378,6 +378,47 @@ public sealed class TaskPermissionIntegrationTests
 
     [Fact]
     [Trait("Category", "Integration")]
+    public AsyncTask BoardTaskQueryPreservesVisibilityAndUiPermissionParity() => RunAsync(async s =>
+    {
+        foreach (var userId in new[] { s.ManagerId, s.MemberId, s.ViewerId, s.AdminId })
+        {
+            var result = await s.NewTaskService().GetBoardTasksAsync(s.BoardId, userId);
+
+            Assert.Equal(3, result.Tasks.Count);
+            if (userId == s.ManagerId || userId == s.MemberId || userId == s.AdminId)
+            {
+                Assert.Contains(s.ColumnId, result.WritableColumnIds);
+            }
+            else
+            {
+                Assert.Empty(result.WritableColumnIds);
+            }
+
+            var expectedEditableTaskIds =
+                (userId == s.ManagerId || userId == s.AdminId)
+                ? new[] { s.ManagerTaskId, s.MemberTaskId, s.ViewerTaskId }
+                : userId == s.MemberId
+                    ? new[] { s.MemberTaskId }
+                    : Array.Empty<Guid>();
+
+            Assert.Equal(
+                expectedEditableTaskIds.OrderBy(id => id),
+                result.Tasks.Where(item => item.Task.CanEdit)
+                    .Select(item => item.Task.Id)
+                    .OrderBy(id => id));
+        }
+
+        foreach (var userId in new[] { s.OutsiderId, s.InactiveId, s.StrangerId })
+        {
+            var result = await s.NewTaskService().GetBoardTasksAsync(s.BoardId, userId);
+
+            Assert.Empty(result.Tasks);
+            Assert.Empty(result.WritableColumnIds);
+        }
+    });
+
+    [Fact]
+    [Trait("Category", "Integration")]
     public AsyncTask TaskDetailsFlagShowsWhetherTheUserCanEdit() => RunAsync(async s =>
     {
         var managerView = await s.NewTaskService().GetTaskAsync(s.MemberTaskId, null, s.ManagerId);
@@ -555,6 +596,7 @@ public sealed class TaskPermissionIntegrationTests
         public string StrangerId { get; } = NewUserId("stranger");
 
         public Guid ColumnId { get; } = Guid.NewGuid();
+        public Guid BoardId { get; } = Guid.NewGuid();
         public Guid ManagerTaskId { get; } = Guid.NewGuid();
         public Guid MemberTaskId { get; } = Guid.NewGuid();
         public Guid ViewerTaskId { get; } = Guid.NewGuid();
@@ -631,7 +673,7 @@ public sealed class TaskPermissionIntegrationTests
             var otherTeamId = Guid.NewGuid();
             var projectId = Guid.NewGuid();
             var otherProjectId = Guid.NewGuid();
-            var boardId = Guid.NewGuid();
+            var boardId = BoardId;
             var otherBoardId = Guid.NewGuid();
             var otherColumnId = Guid.NewGuid();
 

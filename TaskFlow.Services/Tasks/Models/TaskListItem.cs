@@ -4,6 +4,8 @@ namespace TaskFlow.Services.Tasks.Models;
 
 public class TaskListItem
 {
+    public Guid BoardColumnId { get; set; }
+
     public Guid Id { get; set; }
 
     public string Title { get; set; } = string.Empty;
@@ -22,4 +24,12 @@ public class TaskListItem
 
     // Whether the current user may edit, archive or delete this task.
     public bool CanEdit { get; set; }
+
+    public int ChecklistDone { get; set; }
+
+    public int ChecklistTotal { get; set; }
+
+    public int SubtaskDone { get; set; }
+
+    public int SubtaskTotal { get; set; }
 }

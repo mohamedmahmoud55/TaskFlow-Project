@@ -38,6 +38,8 @@ public class Task
 
     public bool IsArchived { get; set; } = false;
 
+    public byte[] RowVersion { get; set; } = Array.Empty<byte>();
+
     // Navigation Properties
     public BoardColumn BoardColumn { get; set; } = null!;
 

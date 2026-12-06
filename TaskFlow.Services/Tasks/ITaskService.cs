@@ -10,6 +10,10 @@ public interface ITaskService
         Guid boardColumnId,
         string userId);
 
+    Task<BoardTasksResult> GetBoardTasksAsync(
+        Guid boardId,
+        string userId);
+
     Task<TaskDetails?> GetTaskAsync(
         Guid taskId,
         Guid? expectedBoardColumnId,

@@ -216,22 +216,18 @@ public sealed class BoardController : Controller
 
         var canManage = await _boardService
             .CanManageProjectBoardsAsync(project.Id, userId);
-        var tasksByColumn = new Dictionary<Guid, IReadOnlyList<TaskFlow.Services.Tasks.Models.TaskListItem>>();
-
-        var columnsOpenToNewTasks = new HashSet<Guid>();
+        var boardTasks = await _taskService.GetBoardTasksAsync(id, userId);
+        var tasksByColumn = boardTasks.Tasks
+            .GroupBy(item => item.BoardColumnId)
+            .ToDictionary(
+                group => group.Key,
+                group => (IReadOnlyList<TaskFlow.Services.Tasks.Models.TaskListItem>)
+                    group.Select(item => item.Task).ToList());
+        var columnsOpenToNewTasks = boardTasks.WritableColumnIds.ToHashSet();
 
         foreach (var column in board.Columns)
         {
-            var tasks = await _taskService.GetTasksAsync(
-                column.Id,
-                userId);
-
-            tasksByColumn[column.Id] = tasks;
-
-            if (await _taskService.CanCreateTasksAsync(column.Id, userId))
-            {
-                columnsOpenToNewTasks.Add(column.Id);
-            }
+            tasksByColumn.TryAdd(column.Id, Array.Empty<TaskFlow.Services.Tasks.Models.TaskListItem>());
         }
 
         return View(new BoardDetailsViewModel

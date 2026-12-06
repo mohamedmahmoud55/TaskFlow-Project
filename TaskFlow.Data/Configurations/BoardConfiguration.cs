@@ -31,7 +31,7 @@ public class BoardConfiguration : IEntityTypeConfiguration<Board>
         builder.HasOne(b => b.Project)
             .WithMany(p => p.Boards)
             .HasForeignKey(b => b.ProjectId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Only one default board per project
         builder.HasIndex(b => b.ProjectId)

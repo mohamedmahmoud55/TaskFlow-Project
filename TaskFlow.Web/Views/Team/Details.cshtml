@@ -4,58 +4,41 @@
     ViewData["Title"] = Model.Name;
 }
 
-<div class="d-flex flex-wrap justify-content-between align-items-start gap-3 mb-4">
+@await Component.InvokeAsync("Breadcrumbs", new { teamId = Model.Id })
+<header class="section-banner mb-4">
+    <partial name="_GlassOrnaments" />
     <div>
-        <nav aria-label="breadcrumb">
-            <ol class="breadcrumb mb-2">
-                <li class="breadcrumb-item"><a asp-controller="Workspace" asp-action="Index">My Workspaces</a></li>
-                <li class="breadcrumb-item"><a asp-controller="Workspace" asp-action="Details" asp-route-id="@Model.WorkspaceId">@Model.WorkspaceName</a></li>
-                <li class="breadcrumb-item active" aria-current="page">@Model.Name</li>
-            </ol>
-        </nav>
+        <p class="section-type"><i class="bi bi-people" aria-hidden="true"></i> Team</p>
         <h1 class="h2 mb-1">@Model.Name</h1>
-        <p class="text-muted mb-0">
-            @(string.IsNullOrWhiteSpace(Model.Description) ? "No description provided." : Model.Description)
-        </p>
+        @if (!string.IsNullOrWhiteSpace(Model.Description))
+        {
+            <p class="text-muted mb-0">@Model.Description</p>
+        }
+        @if (Model.CurrentUserRole is not null)
+        {
+            <span class="badge text-bg-primary mt-2">@Model.CurrentUserRole</span>
+        }
     </div>
-    @if (Model.CurrentUserRole is not null)
-    {
-        <span class="badge text-bg-primary fs-6">@Model.CurrentUserRole</span>
-    }
-</div>
-
-@if (Model.CanEditTeam)
-{
-    <!-- Team settings -->
-    <div class="d-flex flex-wrap align-items-center gap-2 mb-4">
-        <a asp-action="Edit"
-           asp-route-id="@Model.Id"
-           asp-route-workspaceId="@Model.WorkspaceId"
-           class="btn btn-outline-primary btn-sm">
-            <i class="bi bi-pencil me-1"></i>
-            Edit team
-        </a>
+    <div class="section-actions">
+        <a asp-controller="Project" asp-action="Index" asp-route-teamId="@Model.Id" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-primary">Open team projects <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+        @if (Model.CanEditTeam)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+        }
 
         @if (Model.CanArchiveTeam)
         {
-            <form asp-action="Archive"
-                  method="post"
-                  class="ms-auto"
-                  onsubmit="return confirm('Archive this team? Its projects, boards and tasks will be hidden for everyone until a workspace Owner or Admin restores it.');">
-
-                @Html.AntiForgeryToken()
-
-                <input type="hidden" name="TeamId" value="@Model.Id" />
-                <input type="hidden" name="WorkspaceId" value="@Model.WorkspaceId" />
-
-                <button type="submit" class="btn btn-outline-danger btn-sm">
-                    <i class="bi bi-archive me-1"></i>
-                    Archive
+            <form asp-action="Archive" asp-route-id="@Model.Id" asp-route-workspaceId="@Model.WorkspaceId" method="post" class="d-inline"
+                  onsubmit="return confirm('Archive this team? Its projects will be hidden until the team is restored from Archived teams.');">
+                <button type="submit" class="archive-entry archive-item" aria-label="Archive team" title="Archive team">
+                    <i class="bi bi-archive" aria-hidden="true"></i>
                 </button>
             </form>
         }
     </div>
-}
+</header>
 
 @if (TempData["Success"] is not null)
 {
@@ -64,7 +47,6 @@
         <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
     </div>
 }
-
 @if (TempData["Error"] is not null)
 {
     <div class="alert alert-danger alert-dismissible fade show" role="alert">
@@ -73,247 +55,286 @@
     </div>
 }
 
-<div class="d-flex justify-content-between align-items-center mb-3">
-    <h2 class="h4 mb-0">Projects</h2>
-    <a asp-controller="Project" asp-action="Index" asp-route-teamId="@Model.Id" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-outline-primary">View projects</a>
-</div>
-<div class="card shadow-sm">
-    <div class="card-body">
-        <p class="text-muted mb-0">Open this team's projects to view and create project work.</p>
-    </div>
-</div>
-
-<!-- Team Members -->
-<div class="card shadow-sm mt-4">
-    <div class="card-header bg-white py-3">
-        <div class="d-flex justify-content-between align-items-center">
-            <div>
-                <h2 class="h5 mb-0">
-                    <i class="bi bi-people me-2"></i>
-                    Team Members
-                </h2>
-                <small class="text-muted">
-                    People who belong to this team.
-                </small>
+<div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Members</div>
+                <div class="fs-4 fw-semibold">@Model.Members.Count</div>
+                <div class="text-muted small">Current team members</div>
             </div>
-
-            <span class="badge text-bg-secondary">
-                @Model.Members.Count(member => member.IsActive) members
-            </span>
         </div>
     </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Projects</div>
+                <div class="fs-4 fw-semibold">—</div>
+                <div class="text-muted small">open the projects list</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Your role</div>
+                <div class="fs-5 fw-semibold">
+                    @(Model.CurrentUserRole?.ToString() ?? "Workspace access")
+                </div>
+                <div class="text-muted small">on this team</div>
+            </div>
+        </div>
+    </div>
+    <div class="col-6 col-md-3">
+        <div class="card shadow-sm h-100">
+            <div class="card-body">
+                <div class="text-muted small text-uppercase">Workspace</div>
+                <a asp-controller="Workspace"
+                   asp-action="Details"
+                   asp-route-id="@Model.WorkspaceId"
+                   class="fs-6 fw-semibold text-decoration-none d-block text-truncate">
+                    @Model.WorkspaceName
+                </a>
+                <div class="text-muted small">open workspace</div>
+            </div>
+        </div>
+    </div>
+</div>
 
-    <div class="card-body">
-
-        @if (Model.CanManageMembers)
-        {
-            <!-- Add Member Form -->
-            <div class="border rounded p-3 mb-4">
-                <h3 class="h6 mb-3">
-                    <i class="bi bi-person-plus me-1"></i>
-                    Add Team Member
-                </h3>
-
-                @if (Model.Candidates.Count == 0)
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h5 mb-0">
+                            <i class="bi bi-people me-2"></i>Team members
+                        </h2>
+                        <small class="text-muted">People who belong to this team.</small>
+                    </div>
+                    <span class="badge text-bg-secondary">@Model.Members.Count members</span>
+                </div>
+            </div>
+            <div class="card-body">
+                @if (Model.CanManageMembers)
                 {
-                    <p class="text-muted mb-0">
-                        Everyone in the workspace is already on this team.
-                        To add someone new, add them to the workspace first.
-                    </p>
+                    <div class="border rounded p-3 mb-4">
+                        <h3 class="h6 mb-3">
+                            <i class="bi bi-person-plus me-1"></i>
+                            Add Team Member
+                        </h3>
+
+                        <form asp-action="AddMember" method="post">
+                            @Html.AntiForgeryToken()
+
+                            <input type="hidden" name="TeamId" value="@Model.Id" />
+
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-6">
+                                    <label for="teamMemberEmail" class="form-label">
+                                        Member Email
+                                    </label>
+
+                                    <input type="email"
+                                           id="teamMemberEmail"
+                                           name="Email"
+                                           class="form-control"
+                                           placeholder="user@example.com"
+                                           required />
+                                </div>
+
+                                <div class="col-md-4">
+                                    <label for="teamMemberRole" class="form-label">
+                                        Team Role
+                                    </label>
+
+                                    <select id="teamMemberRole"
+                                            name="Role"
+                                            class="form-select">
+                                        @foreach (var role in Model.AssignableRoles)
+                                        {
+                                            <option value="@((int)role)"
+                                                    selected="@(role == TeamRole.Member)">
+                                                @role
+                                            </option>
+                                        }
+                                    </select>
+                                </div>
+
+                                <div class="col-md-2">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="bi bi-plus-lg me-1"></i>
+                                        Add
+                                    </button>
+                                </div>
+                            </div>
+
+                            <small class="text-muted d-block mt-2">
+                                The user must already have a TaskFlow account.
+                                Adding an inactive member again will reactivate their membership.
+                            </small>
+                        </form>
+                    </div>
+                }
+
+                @if (Model.Members.Count == 0)
+                {
+                    <div class="text-center py-4">
+                        <i class="bi bi-people display-5 text-muted"></i>
+                        <p class="text-muted mt-2 mb-0">No team members yet.</p>
+                    </div>
                 }
                 else
                 {
-                    <form asp-controller="Team"
-                          asp-action="AddMember"
-                          method="post">
-
-                        @Html.AntiForgeryToken()
-
-                        <input type="hidden" name="TeamId" value="@Model.Id" />
-
-                        <div class="row g-3 align-items-end">
-                            <div class="col-md-6">
-                                <label for="teamMemberUser" class="form-label">
-                                    Workspace member
-                                </label>
-
-                                <select id="teamMemberUser"
-                                        name="UserId"
-                                        class="form-select"
-                                        required>
-                                    <option value="">Choose a person...</option>
-                                    @foreach (var candidate in Model.Candidates)
+                    <div class="table-responsive">
+                        <table class="table align-middle mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Member</th>
+                                    <th>Role</th>
+                                    <th>Status</th>
+                                    <th>Joined</th>
+                                    @if (Model.CanManageMembers)
                                     {
-                                        <option value="@candidate.UserId">
-                                            @candidate.DisplayName
-                                        </option>
+                                        <th class="text-end">Actions</th>
                                     }
-                                </select>
-                            </div>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var member in Model.Members)
+                                {
+                                    <tr>
+                                        <td>
+                                            <div class="fw-semibold">
+                                                @member.DisplayName
+                                                @if (member.IsCurrentUser)
+                                                {
+                                                    <span class="badge text-bg-light border ms-1">You</span>
+                                                }
+                                            </div>
+                                            <small class="text-muted">@member.Email</small>
+                                        </td>
+                                        <td>@member.Role</td>
+                                        <td>
+                                            @if (member.IsActive)
+                                            {
+                                                <span class="badge text-bg-success">Active</span>
+                                            }
+                                            else
+                                            {
+                                                <span class="badge text-bg-secondary">Inactive</span>
+                                            }
+                                        </td>
+                                        <td class="text-muted small">@member.JoinedAt.ToString("MMM d, yyyy")</td>
+                                        @if (Model.CanManageMembers)
+                                        {
+                                            <td>
+                                                @if (member.CanManage)
+                                                {
+                                                    <div class="d-flex justify-content-end flex-wrap gap-2">
+                                                        <form asp-action="UpdateMemberRole"
+                                                              method="post"
+                                                              class="d-flex gap-2">
+                                                            @Html.AntiForgeryToken()
 
-                            <div class="col-md-4">
-                                <label for="teamMemberRole" class="form-label">
-                                    Team Role
-                                </label>
+                                                            <input type="hidden" name="TeamId" value="@Model.Id" />
+                                                            <input type="hidden" name="MembershipId" value="@member.Id" />
 
-                                <select id="teamMemberRole"
-                                        name="Role"
-                                        class="form-select">
-                                    @foreach (var role in Model.AssignableRoles)
-                                    {
-                                        <option value="@((int)role)" selected="@(role == TeamRole.Member)">
-                                            @role
-                                        </option>
-                                    }
-                                </select>
-                            </div>
+                                                            <select name="Role"
+                                                                    class="form-select form-select-sm"
+                                                                    aria-label="Member role">
+                                                                @foreach (var role in Model.AssignableRoles)
+                                                                {
+                                                                    <option value="@((int)role)"
+                                                                            selected="@(member.Role == role)">
+                                                                        @role
+                                                                    </option>
+                                                                }
+                                                            </select>
 
-                            <div class="col-md-2">
-                                <button type="submit" class="btn btn-primary w-100">
-                                    <i class="bi bi-plus-lg me-1"></i>
-                                    Add
-                                </button>
-                            </div>
-                        </div>
+                                                            <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                                Save
+                                                            </button>
+                                                        </form>
 
-                        <small class="text-muted d-block mt-2">
-                            Only people who already belong to the workspace can be added.
-                            Adding a deactivated member again will reactivate their membership.
-                        </small>
-                    </form>
+                                                        <form asp-action="DeactivateMember"
+                                                              method="post"
+                                                              onsubmit="return confirm('Are you sure you want to deactivate this member?');">
+                                                            @Html.AntiForgeryToken()
+
+                                                            <input type="hidden" name="TeamId" value="@Model.Id" />
+                                                            <input type="hidden" name="MembershipId" value="@member.Id" />
+
+                                                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                                                <i class="bi bi-person-x me-1"></i>
+                                                                Deactivate
+                                                            </button>
+                                                        </form>
+                                                    </div>
+                                                }
+                                                else if (!member.IsActive)
+                                                {
+                                                    <span class="text-muted small">
+                                                        Add this member again to reactivate.
+                                                    </span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-muted small">—</span>
+                                                }
+                                            </td>
+                                        }
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
                 }
             </div>
-        }
+        </div>
+    </div>
 
-        @if (Model.Members.Count == 0)
-        {
-            <div class="text-center py-4">
-                <i class="bi bi-people display-5 text-muted"></i>
-                <p class="text-muted mt-2 mb-0">
-                    No team members found.
-                </p>
+    <div class="col-12 col-lg-5">
+        <div class="card shadow-sm h-100">
+            <div class="card-header bg-white py-3">
+                <div class="d-flex justify-content-between align-items-center gap-2">
+                    <div>
+                        <h2 class="h5 mb-0">
+                            <i class="bi bi-kanban me-2"></i>Projects
+                        </h2>
+                        <small class="text-muted">Work owned by this team.</small>
+                    </div>
+                    <a asp-controller="Project"
+                       asp-action="Index"
+                       asp-route-teamId="@Model.Id"
+                       asp-route-workspaceId="@Model.WorkspaceId"
+                       class="btn btn-outline-primary btn-sm">
+                        View all
+                    </a>
+                </div>
             </div>
-        }
-        else
-        {
-            <div class="table-responsive">
-                <table class="table align-middle mb-0">
-                    <thead>
-                        <tr>
-                            <th>Member</th>
-                            <th>Role</th>
-                            <th>Status</th>
-
-                            @if (Model.CanManageMembers)
-                            {
-                                <th class="text-end">Actions</th>
-                            }
-                        </tr>
-                    </thead>
-
-                    <tbody>
-                        @foreach (var member in Model.Members)
-                        {
-                            <tr>
-                                <td>
-                                    <div class="fw-semibold">
-                                        @member.DisplayName
-                                        @if (member.IsCurrentUser)
-                                        {
-                                            <span class="badge text-bg-light border ms-1">You</span>
-                                        }
-                                    </div>
-                                    <small class="text-muted">
-                                        @member.Email
-                                    </small>
-                                </td>
-
-                                <td>
-                                    @member.Role
-                                </td>
-
-                                <td>
-                                    @if (member.IsActive)
-                                    {
-                                        <span class="badge text-bg-success">Active</span>
-                                    }
-                                    else
-                                    {
-                                        <span class="badge text-bg-secondary">Inactive</span>
-                                    }
-                                </td>
-
-                                @if (Model.CanManageMembers)
-                                {
-                                    <td>
-                                        @if (member.CanManage)
-                                        {
-                                            <div class="d-flex justify-content-end flex-wrap gap-2">
-
-                                                <!-- Update Role -->
-                                                <form asp-controller="Team"
-                                                      asp-action="UpdateMemberRole"
-                                                      method="post"
-                                                      class="d-flex gap-2">
-
-                                                    @Html.AntiForgeryToken()
-
-                                                    <input type="hidden" name="TeamId" value="@Model.Id" />
-                                                    <input type="hidden" name="MembershipId" value="@member.Id" />
-
-                                                    <select name="Role"
-                                                            class="form-select form-select-sm"
-                                                            aria-label="Member role">
-                                                        @foreach (var role in Model.AssignableRoles)
-                                                        {
-                                                            <option value="@((int)role)" selected="@(member.Role == role)">
-                                                                @role
-                                                            </option>
-                                                        }
-                                                    </select>
-
-                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
-                                                        Save
-                                                    </button>
-                                                </form>
-
-                                                <!-- Deactivate Member -->
-                                                <form asp-controller="Team"
-                                                      asp-action="DeactivateMember"
-                                                      method="post"
-                                                      onsubmit="return confirm('Are you sure you want to deactivate this member?');">
-
-                                                    @Html.AntiForgeryToken()
-
-                                                    <input type="hidden" name="TeamId" value="@Model.Id" />
-                                                    <input type="hidden" name="MembershipId" value="@member.Id" />
-
-                                                    <button type="submit" class="btn btn-sm btn-outline-danger">
-                                                        <i class="bi bi-person-x me-1"></i>
-                                                        Deactivate
-                                                    </button>
-                                                </form>
-                                            </div>
-                                        }
-                                        else if (!member.IsActive)
-                                        {
-                                            <span class="text-muted small">
-                                                Add this member again to reactivate.
-                                            </span>
-                                        }
-                                    </td>
-                                }
-                            </tr>
+            <div class="card-body">
+                <div class="text-center py-4">
+                    <i class="bi bi-kanban display-5 text-muted"></i>
+                    <p class="text-muted mt-2 mb-0">Open the projects list to view this team’s projects.</p>
+                    <a asp-controller="Project"
+                       asp-action="Index"
+                       asp-route-teamId="@Model.Id"
+                       asp-route-workspaceId="@Model.WorkspaceId"
+                       class="btn btn-primary btn-sm mt-3">
+                        <i class="bi bi-arrow-right me-1"></i>View projects
+                    </a>
+                </div>
+                                       asp-route-teamId="@Model.Id"
+                                       class="btn btn-outline-primary btn-sm">
+                                        Open
+                                    </a>
+                                </div>
+                            </div>
                         }
-                    </tbody>
-                </table>
+                    </div>
+                }
             </div>
-
-            <small class="text-muted d-block mt-3">
-                Deactivating someone here removes them from the team only.
-                They stay in the workspace, and projects they were added to stay as they are.
-            </small>
-        }
-
+        </div>
     </div>
 </div>

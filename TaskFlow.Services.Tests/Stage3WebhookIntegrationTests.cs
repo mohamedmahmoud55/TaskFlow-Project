@@ -71,8 +71,14 @@ public sealed class Stage3WebhookIntegrationTests
             await using (var deleteWorkspaceContext = fixture.CreateContext(connection))
             {
                 deleteWorkspaceContext.Database.UseTransaction(transaction);
+                await deleteWorkspaceContext.Tasks
+                    .Where(task => task.BoardColumn.Board.Project.Team.WorkspaceId == graph.WorkspaceId)
+                    .ExecuteDeleteAsync();
+                await deleteWorkspaceContext.Projects
+                    .Where(project => project.Team.WorkspaceId == graph.WorkspaceId)
+                    .ExecuteDeleteAsync();
+
                 var workspace = await deleteWorkspaceContext.Workspaces.SingleAsync(w => w.Id == graph.WorkspaceId);
-                workspace.Members.Clear();
                 deleteWorkspaceContext.Workspaces.Remove(workspace);
                 await deleteWorkspaceContext.SaveChangesAsync();
             }

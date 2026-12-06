@@ -15,12 +15,12 @@ public class TeamMemberConfiguration
         builder.HasOne(tm => tm.Team)
             .WithMany(t => t.Members)
             .HasForeignKey(tm => tm.TeamId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         builder.HasOne(tm => tm.User)
             .WithMany(u => u.TeamMemberships)
             .HasForeignKey(tm => tm.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         builder.HasIndex(tm => new { tm.TeamId, tm.UserId })
             .IsUnique();

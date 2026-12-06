@@ -14,4 +14,5 @@ public sealed class TeamListViewModel
     // Archived teams the user can restore (workspace Owners and Admins only).
     public IReadOnlyList<TeamListItem> ArchivedTeams { get; init; }
         = Array.Empty<TeamListItem>();
+    public bool CanViewArchived { get; set; }
 }

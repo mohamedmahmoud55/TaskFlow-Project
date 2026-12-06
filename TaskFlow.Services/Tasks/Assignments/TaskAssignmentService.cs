@@ -4,6 +4,7 @@ using TaskFlow.Data.Context;
 using TaskFlow.Data.Entities;
 using TaskFlow.Data.Enums;
 using TaskFlow.Services.Projects;
+using TaskFlow.Services.Notifications;
 using TaskFlow.Services.Tasks.Assignments.Models;
 
 namespace TaskFlow.Services.Tasks.Assignments;
@@ -11,10 +12,14 @@ namespace TaskFlow.Services.Tasks.Assignments;
 public class TaskAssignmentService : ITaskAssignmentService
 {
     private readonly ApplicationDbContext _context;
+    private readonly INotificationService? _notificationService;
 
-    public TaskAssignmentService(ApplicationDbContext context)
+    public TaskAssignmentService(
+        ApplicationDbContext context,
+        INotificationService? notificationService = null)
     {
         _context = context;
+        _notificationService = notificationService;
     }
 
     public async Task<TaskAssignmentDetails?> GetAssignmentDetailsAsync(
@@ -153,6 +158,23 @@ public class TaskAssignmentService : ITaskAssignmentService
         await _context.TaskAssignees.AddRangeAsync(newAssignees);
 
         await _context.SaveChangesAsync();
+
+        foreach (var assignee in newAssignees.Where(assignee => assignee.UserId != userId))
+        {
+            if (_notificationService is null)
+            {
+                continue;
+            }
+
+            await _notificationService.CreateAsync(
+                assignee.UserId,
+                NotificationType.Assignment,
+                "Task assigned",
+                $"You were assigned to task \"{task.Title}\".",
+                $"/Task/Details/{task.Id}",
+                "Task",
+                task.Id);
+        }
 
         return true;
     }

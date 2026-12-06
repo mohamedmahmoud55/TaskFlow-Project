@@ -36,6 +36,10 @@ public class TaskConfiguration : IEntityTypeConfiguration<TaskEntity>
         builder.Property(t => t.IsArchived)
             .IsRequired();
 
+        builder.Property(t => t.RowVersion)
+            .IsRowVersion()
+            .IsConcurrencyToken();
+
         // BoardColumn - Task relationship
         builder.HasOne(t => t.BoardColumn)
             .WithMany(bc => bc.Tasks)

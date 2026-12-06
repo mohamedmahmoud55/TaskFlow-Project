@@ -24,7 +24,7 @@ public class WorkspaceMemberConfiguration
         builder.HasOne(wm => wm.User)
             .WithMany(u => u.WorkspaceMemberships)
             .HasForeignKey(wm => wm.UserId)
-            .OnDelete(DeleteBehavior.Cascade);
+            .OnDelete(DeleteBehavior.Restrict);
 
         // Unique Membership
         builder.HasIndex(wm => new { wm.WorkspaceId, wm.UserId })

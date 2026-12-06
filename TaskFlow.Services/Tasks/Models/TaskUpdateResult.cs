@@ -14,7 +14,9 @@ public enum TaskFailureReason
     Invalid = 3,
 
     // The change could not be saved.
-    Failed = 4
+    Failed = 4,
+
+    Conflict = 5
 }
 
 public class TaskUpdateResult
@@ -65,6 +67,15 @@ public class TaskUpdateResult
         return new TaskUpdateResult
         {
             Reason = TaskFailureReason.Failed,
+            ErrorMessage = errorMessage
+        };
+    }
+
+    public static TaskUpdateResult Conflict(string errorMessage = "The task was changed by another user. Please reload and try again.")
+    {
+        return new TaskUpdateResult
+        {
+            Reason = TaskFailureReason.Conflict,
             ErrorMessage = errorMessage
         };
     }

@@ -13,13 +13,16 @@ namespace TaskFlow.Web.Controllers;
 public sealed class ProjectController : Controller
 {
     private readonly IProjectService _projectService;
+    private readonly IProjectMemberService _projectMemberService;
     private readonly ITeamService _teamService;
 
     public ProjectController(
         IProjectService projectService,
+        IProjectMemberService projectMemberService,
         ITeamService teamService)
     {
         _projectService = projectService;
+        _projectMemberService = projectMemberService;
         _teamService = teamService;
     }
 
@@ -146,12 +149,12 @@ public sealed class ProjectController : Controller
         if (project is null)
             return NotFound();
 
-        var members = await _projectService.GetProjectMembersAsync(
+        var members = await _projectMemberService.GetProjectMembersAsync(
             project.Id,
             userId);
 
         var canManageMembers =
-            await _projectService.CanManageProjectMembersAsync(
+            await _projectMemberService.CanManageProjectMembersAsync(
                 project.Id,
                 userId);
 
@@ -358,7 +361,7 @@ public sealed class ProjectController : Controller
                 new { id = model.ProjectId });
         }
 
-        var result = await _projectService.AddProjectMemberAsync(
+        var result = await _projectMemberService.AddProjectMemberAsync(
             model.ProjectId,
             userId,
             model.Email,
@@ -398,7 +401,7 @@ public sealed class ProjectController : Controller
                 new { id = model.ProjectId });
         }
 
-        var result = await _projectService.UpdateProjectMemberRoleAsync(
+        var result = await _projectMemberService.UpdateProjectMemberRoleAsync(
             model.ProjectId,
             model.MembershipId,
             userId,
@@ -438,7 +441,7 @@ public sealed class ProjectController : Controller
                 new { id = model.ProjectId });
         }
 
-        var result = await _projectService.DeactivateProjectMemberAsync(
+        var result = await _projectMemberService.DeactivateProjectMemberAsync(
             model.ProjectId,
             model.MembershipId,
             userId);

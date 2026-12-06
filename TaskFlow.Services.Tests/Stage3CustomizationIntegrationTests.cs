@@ -154,10 +154,14 @@ public sealed class Stage3CustomizationIntegrationTests
                 deleteWorkspaceContext.Database.UseTransaction(transaction);
                 var team = await deleteWorkspaceContext.Teams.SingleAsync(t => t.Id == teamId);
                 deleteWorkspaceContext.Teams.Remove(team);
-                await deleteWorkspaceContext.SaveChangesAsync();
-                var workspace = await deleteWorkspaceContext.Workspaces.SingleAsync(w => w.Id == workspaceId);
-                deleteWorkspaceContext.Workspaces.Remove(workspace);
                 await Assert.ThrowsAsync<DbUpdateException>(() => deleteWorkspaceContext.SaveChangesAsync());
+            }
+            await using (var secondDeleteWorkspaceContext = fixture.CreateContext(connection))
+            {
+                secondDeleteWorkspaceContext.Database.UseTransaction(transaction);
+                var workspace = await secondDeleteWorkspaceContext.Workspaces.SingleAsync(w => w.Id == workspaceId);
+                secondDeleteWorkspaceContext.Workspaces.Remove(workspace);
+                await Assert.ThrowsAsync<DbUpdateException>(() => secondDeleteWorkspaceContext.SaveChangesAsync());
             }
         }
         catch (Exception exception) { originalException = exception; throw; }

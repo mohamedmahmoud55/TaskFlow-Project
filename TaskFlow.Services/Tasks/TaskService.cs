@@ -4,6 +4,7 @@ using TaskFlow.Data.Context;
 using TaskFlow.Data.Entities;
 using TaskFlow.Data.Enums;
 using TaskFlow.Services.Projects;
+using TaskFlow.Services.Activity;
 using TaskFlow.Services.Tasks.Models;
 using TaskEntity = TaskFlow.Data.Entities.Task;
 
@@ -12,10 +13,12 @@ namespace TaskFlow.Services.Tasks;
 public sealed class TaskService : ITaskService
 {
     private readonly ApplicationDbContext _dbContext;
+    private readonly ActivityRecorder? _activityRecorder;
 
-    public TaskService(ApplicationDbContext dbContext)
+    public TaskService(ApplicationDbContext dbContext, ActivityRecorder? activityRecorder = null)
     {
         _dbContext = dbContext;
+        _activityRecorder = activityRecorder;
     }
 
     // ---------------------------------------------------------
@@ -168,7 +171,11 @@ public sealed class TaskService : ITaskService
                 Position = task.Position,
                 IsCompleted = task.BoardColumn.IsCompleted,
                 IsArchived = task.IsArchived,
-                CreatedByUserId = task.CreatedByUserId
+                CreatedByUserId = task.CreatedByUserId,
+                ChecklistDone = task.ChecklistItems.Count(item => item.IsCompleted),
+                ChecklistTotal = task.ChecklistItems.Count(),
+                SubtaskDone = task.Subtasks.Count(item => item.IsCompleted),
+                SubtaskTotal = task.Subtasks.Count()
             })
             .ToListAsync();
 
@@ -181,6 +188,78 @@ public sealed class TaskService : ITaskService
         }
 
         return items;
+    }
+
+    public async Task<BoardTasksResult> GetBoardTasksAsync(
+        Guid boardId,
+        string userId)
+    {
+        if (boardId == Guid.Empty || string.IsNullOrWhiteSpace(userId))
+        {
+            return new BoardTasksResult();
+        }
+
+        var boardProjectId = await _dbContext.Boards
+            .Where(board => board.Id == boardId && !board.IsArchived)
+            .Select(board => (Guid?)board.ProjectId)
+            .SingleOrDefaultAsync();
+
+        if (boardProjectId is null ||
+            !await GetAccessibleProjects(userId)
+                .AnyAsync(project => project.Id == boardProjectId.Value))
+        {
+            return new BoardTasksResult();
+        }
+
+        var permissions = await GetProjectPermissionsAsync(
+            boardProjectId.Value,
+            userId);
+
+        var writableColumnIds = await _dbContext.BoardColumns
+            .Where(column =>
+                column.BoardId == boardId &&
+                GetWritableProjects(userId)
+                    .Any(project => project.Id == column.Board.ProjectId))
+            .Select(column => column.Id)
+            .ToListAsync();
+
+        var tasks = await _dbContext.Tasks
+            .AsNoTracking()
+            .Where(task =>
+                task.BoardColumn.BoardId == boardId &&
+                !task.IsArchived)
+            .OrderBy(task => task.BoardColumn.Position)
+            .ThenBy(task => task.Position)
+            .Select(task => new TaskListItem
+            {
+                BoardColumnId = task.BoardColumnId,
+                Id = task.Id,
+                Title = task.Title,
+                Priority = task.Priority,
+                DueDate = task.DueDate,
+                Position = task.Position,
+                IsCompleted = task.BoardColumn.IsCompleted,
+                IsArchived = task.IsArchived,
+                CreatedByUserId = task.CreatedByUserId,
+                ChecklistDone = task.ChecklistItems.Count(item => item.IsCompleted),
+                ChecklistTotal = task.ChecklistItems.Count(),
+                SubtaskDone = task.Subtasks.Count(item => item.IsCompleted),
+                SubtaskTotal = task.Subtasks.Count(),
+                CanEdit = permissions.CanManage ||
+                    (permissions.CanWrite && task.CreatedByUserId == userId)
+            })
+            .ToListAsync();
+
+        return new BoardTasksResult
+        {
+            Tasks = tasks.Select(task => new BoardTaskItem
+            {
+                BoardColumnId = task.BoardColumnId,
+                Task = task,
+                CanCreateTasks = permissions.CanWrite
+            }).ToList(),
+            WritableColumnIds = writableColumnIds.ToHashSet()
+        };
     }
 
     // ---------------------------------------------------------
@@ -385,6 +464,11 @@ public sealed class TaskService : ITaskService
         };
 
         _dbContext.Tasks.Add(task);
+        _activityRecorder?.RecordTaskHistory(
+            task.Id,
+            userId,
+            TaskHistoryActionType.Created,
+            $"Task \"{task.Title}\" was created.");
 
         try
         {
@@ -470,11 +554,20 @@ public sealed class TaskService : ITaskService
         task.DueDate = dueDate;
         task.EstimatedMinutes = estimatedMinutes;
         task.UpdatedAt = DateTime.UtcNow;
+        _activityRecorder?.RecordTaskHistory(
+            task.Id,
+            userId,
+            TaskHistoryActionType.Updated,
+            $"Task \"{task.Title}\" was updated.");
 
         try
         {
             await _dbContext.SaveChangesAsync();
             return TaskUpdateResult.Success();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return TaskUpdateResult.Conflict();
         }
         catch (DbUpdateException)
         {
@@ -513,6 +606,11 @@ public sealed class TaskService : ITaskService
 
         task.IsArchived = true;
         task.UpdatedAt = DateTime.UtcNow;
+        _activityRecorder?.RecordTaskHistory(
+            task.Id,
+            userId,
+            TaskHistoryActionType.Archived,
+            $"Task \"{task.Title}\" was archived.");
 
         try
         {

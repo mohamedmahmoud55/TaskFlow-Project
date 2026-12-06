@@ -37,7 +37,7 @@ public class BoardColumnConfiguration
         builder.HasOne(bc => bc.Board)
             .WithMany(b => b.Columns)
             .HasForeignKey(bc => bc.BoardId)
-            .OnDelete(DeleteBehavior.Restrict);
+            .OnDelete(DeleteBehavior.Cascade);
 
         // Unique position within each board
         builder.HasIndex(bc => new { bc.BoardId, bc.Position })
