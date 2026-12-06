@@ -12,6 +12,7 @@
         <h1 class="h2 mb-1">@ViewData["Title"]</h1>
         <p class="text-muted mb-0">@(browseArchivedProjects ? $"Choose a team in {Model.WorkspaceName} to see its archived projects." : $"Teams in {Model.WorkspaceName}.")</p>
     </div>
+<<<<<<< HEAD
     <div class="section-actions">
         @if (!browseArchivedProjects && Model.CanViewArchived && Model.ArchivedTeams.Count > 0)
         {
@@ -29,6 +30,34 @@
         }
     </div>
 </header>
+
+@if (TempData["Success"] is not null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] is not null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+=======
+        <div class="d-flex gap-2">
+        @if (Model.CanViewArchived)
+        {
+            <a asp-action="Archived" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-outline-secondary">
+                <i class="bi bi-archive me-1"></i>Archived
+            </a>
+        }
+        <a asp-action="Create" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-primary">Create team</a>
+    </div>
+</div>
+>>>>>>> other-repo/feature/ai-workspace-builder
 
 @if (TempData["Success"] is not null)
 {

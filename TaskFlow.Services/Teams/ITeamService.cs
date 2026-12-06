@@ -1,5 +1,6 @@
 using TaskFlow.Data.Enums;
 using TaskFlow.Services.Teams.Models;
+using TaskFlow.Services.Workspaces.Models;
 
 namespace TaskFlow.Services.Teams;
 
@@ -15,6 +16,7 @@ public interface ITeamService
         string name,
         string? description);
 
+<<<<<<< HEAD
     // The team's members. Every active member (and workspace Owners and
     // Admins) can see the active ones; people who can manage the team also
     // see deactivated members.
@@ -58,11 +60,23 @@ public interface ITeamService
 
     // Workspace Owners and Admins, and the team's Leads, can edit a team.
     Task<TeamOperationResult> UpdateTeamAsync(
+=======
+
+    // What the user may do to this team, or null when the team is not
+    // visible to them (unknown, archived, or no access).
+    Task<TeamManagementAccess?> GetTeamManagementAccessAsync(
+        Guid teamId,
+        string userId);
+
+    // Edit: Workspace Owner/Admin or the Team Lead (TeamManagementRules).
+    Task<WorkspaceMemberOperationResult> UpdateTeamAsync(
+>>>>>>> other-repo/feature/ai-workspace-builder
         Guid teamId,
         string userId,
         string name,
         string? description);
 
+<<<<<<< HEAD
     // Workspace Owners and Admins can archive. Hides the team and its
     // projects, boards and tasks from everyone until it is restored.
     Task<TeamOperationResult> ArchiveTeamAsync(
@@ -72,4 +86,22 @@ public interface ITeamService
     Task<TeamOperationResult> RestoreTeamAsync(
         Guid teamId,
         string userId);
+=======
+    // Archive and restore: Workspace Owner/Admin. Nothing is deleted; the
+    // team's projects stay as they are and are hidden with the team.
+    Task<WorkspaceMemberOperationResult> ArchiveTeamAsync(
+        Guid teamId,
+        string userId);
+
+    Task<WorkspaceMemberOperationResult> UnarchiveTeamAsync(
+        Guid teamId,
+        string userId);
+
+    // Archived teams of a workspace; only Workspace Owner/Admin see them.
+    Task<IReadOnlyList<ArchivedTeamItem>> GetArchivedTeamsAsync(
+        Guid workspaceId,
+        string userId);
+
+
+>>>>>>> other-repo/feature/ai-workspace-builder
 }

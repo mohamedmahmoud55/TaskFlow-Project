@@ -1,4 +1,4 @@
-﻿
+﻿using System.ComponentModel.DataAnnotations;
 using TaskFlow.Data.Enums;
 
 namespace TaskFlow.Data.Entities;
@@ -38,6 +38,10 @@ public class Task
 
     public bool IsArchived { get; set; } = false;
 
+<<<<<<< HEAD
+=======
+    [Timestamp]
+>>>>>>> other-repo/feature/ai-workspace-builder
     public byte[] RowVersion { get; set; } = Array.Empty<byte>();
 
     // Navigation Properties

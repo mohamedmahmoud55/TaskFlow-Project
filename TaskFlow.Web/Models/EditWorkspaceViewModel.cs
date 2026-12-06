@@ -4,7 +4,11 @@ namespace TaskFlow.Web.Models;
 
 public sealed class EditWorkspaceViewModel
 {
+<<<<<<< HEAD
     [Required]
+=======
+    // Set from the route by the controller, never trusted from the form.
+>>>>>>> other-repo/feature/ai-workspace-builder
     public Guid Id { get; set; }
 
     [Required]
@@ -14,4 +18,8 @@ public sealed class EditWorkspaceViewModel
 
     [StringLength(1000)]
     public string? Description { get; set; }
+<<<<<<< HEAD
 }
+=======
+}
+>>>>>>> other-repo/feature/ai-workspace-builder

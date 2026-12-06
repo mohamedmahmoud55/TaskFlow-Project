@@ -54,12 +54,21 @@
                                     <i class="bi bi-stars" aria-hidden="true"></i> AI Builder
                                 </a>
                             </li>
+<<<<<<< HEAD
                         }
                         <li class="nav-item">
                             <a class="nav-link" asp-controller="Home" asp-action="Index" asp-fragment="work-map">Workflow</a>
                         </li>
                         @if (signedIn)
                         {
+=======
+                            <li class="nav-item">
+                                <a class="nav-link text-dark fw-semibold" asp-controller="AiBuilder" asp-action="Index">
+                                    <i class="bi bi-stars text-primary"></i> AI Builder
+                                </a>
+                            </li>
+                            var displayName = User.FindFirst("name")?.Value ?? User.Identity.Name;
+>>>>>>> other-repo/feature/ai-workspace-builder
                             <li class="nav-item">
                                 <form asp-controller="Account" asp-action="Logout" method="post">
                                     <button type="submit" class="nav-link">Log out</button>

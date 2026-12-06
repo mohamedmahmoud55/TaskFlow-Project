@@ -22,6 +22,7 @@
             : browseTeams ? "Choose a workspace to see its teams." : "Open a workspace to manage its teams and members.")
         </p>
     </div>
+<<<<<<< HEAD
     <div class="section-actions">
         @if (browseArchivedProjects)
         {
@@ -40,6 +41,15 @@
         }
     </div>
 </header>
+=======
+    <div class="d-flex gap-2">
+        <a asp-action="Archived" class="btn btn-outline-secondary">
+            <i class="bi bi-archive me-1"></i>Archived
+        </a>
+        <a asp-action="Create" class="btn btn-primary">Create workspace</a>
+    </div>
+</div>
+>>>>>>> other-repo/feature/ai-workspace-builder
 
 @if (TempData["Success"] is not null)
 {
@@ -57,7 +67,11 @@
     </div>
 }
 
+<<<<<<< HEAD
 @if (workspaces.Count == 0)
+=======
+@if (Model.Workspaces.Count == 0)
+>>>>>>> other-repo/feature/ai-workspace-builder
 {
     <div class="card border-0 shadow-sm">
         <div class="card-body text-center py-5">

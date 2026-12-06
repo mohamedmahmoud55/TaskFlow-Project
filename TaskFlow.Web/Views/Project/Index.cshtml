@@ -10,6 +10,7 @@
         <h1 class="h2 mb-1">Projects</h1>
         <p class="text-muted mb-0">Projects in @Model.TeamName.</p>
     </div>
+<<<<<<< HEAD
     <div class="section-actions">
         <a asp-action="Archived" asp-route-teamId="@Model.TeamId" asp-route-workspaceId="@Model.WorkspaceId" class="archive-entry">
             <i class="bi bi-archive" aria-hidden="true"></i> <span>Archive</span>
@@ -17,6 +18,31 @@
         <a asp-action="Create" asp-route-teamId="@Model.TeamId" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-primary">Create project</a>
     </div>
 </header>
+
+@if (TempData["Success"] is not null)
+{
+    <div class="alert alert-success alert-dismissible fade show" role="alert">
+        @TempData["Success"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+
+@if (TempData["Error"] is not null)
+{
+    <div class="alert alert-danger alert-dismissible fade show" role="alert">
+        @TempData["Error"]
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+}
+=======
+    <div class="d-flex gap-2">
+        <a asp-action="Archived" asp-route-teamId="@Model.TeamId" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-outline-secondary">
+            <i class="bi bi-archive me-1"></i>Archived
+        </a>
+        <a asp-action="Create" asp-route-teamId="@Model.TeamId" asp-route-workspaceId="@Model.WorkspaceId" class="btn btn-primary">Create project</a>
+    </div>
+</div>
+>>>>>>> other-repo/feature/ai-workspace-builder
 
 @if (TempData["Success"] is not null)
 {

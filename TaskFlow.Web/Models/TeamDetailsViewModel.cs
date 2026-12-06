@@ -17,6 +17,7 @@ public sealed class TeamDetailsViewModel
 
     public TeamRole? CurrentUserRole { get; init; }
 
+<<<<<<< HEAD
     public bool CanManageMembers { get; init; }
 
     // The roles the current user may give to other people on this team.
@@ -34,4 +35,10 @@ public sealed class TeamDetailsViewModel
     public bool CanEditTeam { get; init; }
 
     public bool CanArchiveTeam { get; init; }
+=======
+    // Decided by TeamManagementRules in the service.
+    public bool CanEdit { get; init; }
+
+    public bool CanArchive { get; init; }
+>>>>>>> other-repo/feature/ai-workspace-builder
 }

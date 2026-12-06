@@ -2,12 +2,16 @@
 
 @{
     ViewData["Title"] = Model.Name;
+<<<<<<< HEAD
     var successMessage = TempData["SuccessMessage"] as string;
+=======
+>>>>>>> other-repo/feature/ai-workspace-builder
 
     // Anyone who may add tasks may also move them (the server checks again).
     var canMoveTasks = Model.ColumnsOpenToNewTasks.Count > 0;
 
     var orderedColumns = Model.Columns.OrderBy(c => c.Position).ToList();
+<<<<<<< HEAD
 }
 
 @functions {
@@ -29,6 +33,8 @@
                 parts[parts.Length - 1].Substring(0, 1))
             .ToUpperInvariant();
     }
+=======
+>>>>>>> other-repo/feature/ai-workspace-builder
 }
 
 <div class="container-fluid py-4">
@@ -69,11 +75,14 @@
                 <i class="bi bi-list-ul"></i> List view
             </a>
 
+<<<<<<< HEAD
             <a asp-action="ArchivedTasks" asp-route-boardId="@Model.Id"
                class="archive-entry">
                 <i class="bi bi-archive" aria-hidden="true"></i> Task archive
             </a>
 
+=======
+>>>>>>> other-repo/feature/ai-workspace-builder
             @if (Model.CanManage)
             {
                 <a asp-controller="Board"
@@ -93,8 +102,13 @@
                           method="post"
                           class="d-inline"
                           onsubmit="return confirm('Archive this board? It will be hidden, but its columns and tasks are kept and you can restore it later.');">
+<<<<<<< HEAD
                         <button type="submit" class="archive-entry archive-item" aria-label="Archive board" title="Archive board">
                             <i class="bi bi-archive" aria-hidden="true"></i>
+=======
+                        <button type="submit" class="btn btn-outline-danger">
+                            <i class="bi bi-archive"></i> Archive
+>>>>>>> other-repo/feature/ai-workspace-builder
                         </button>
                     </form>
                 }
@@ -123,9 +137,14 @@
     }
 
     <!-- Drag and drop messages (filled by kanban.js) -->
+<<<<<<< HEAD
     <div id="kanban-message" class="alert alert-danger" role="alert" hidden></div>
     <div id="kanban-status" class="visually-hidden" role="status"></div>
     <div id="kanban-token" hidden>@Html.AntiForgeryToken()</div>
+=======
+    <div id="kanban-message" class="alert alert-danger d-none" role="alert"></div>
+    @Html.AntiForgeryToken()
+>>>>>>> other-repo/feature/ai-workspace-builder
 
     <!-- Add Column -->
     @if (Model.CanManage)
@@ -183,11 +202,15 @@
     }
 
     <!-- Kanban Columns -->
+<<<<<<< HEAD
     @if (canMoveTasks)
     {
         <p class="small text-muted">Drag a task card between columns, or use its Move task button to pick a column and position.</p>
     }
     <div class="board-lanes"
+=======
+    <div class="row g-3"
+>>>>>>> other-repo/feature/ai-workspace-builder
          id="kanban-board"
          data-can-move="@(canMoveTasks ? "true" : "false")"
          data-move-url="@Url.Action("MoveTask", "Board")">
@@ -205,6 +228,17 @@
             @for (var columnIndex = 0; columnIndex < orderedColumns.Count; columnIndex++)
             {
                 var column = orderedColumns[columnIndex];
+<<<<<<< HEAD
+=======
+
+                var columnTasks = Model.TasksByColumn.TryGetValue(
+                    column.Id,
+                    out var tasks)
+                    ? tasks
+                    : Array.Empty<TaskFlow.Services.Tasks.Models.TaskListItem>();
+
+                <div class="col-12 col-md-6 col-xl-4">
+>>>>>>> other-repo/feature/ai-workspace-builder
 
                 var columnTasks = Model.TasksByColumn.TryGetValue(
                     column.Id,
@@ -257,6 +291,7 @@
                         </div>
 
                         <!-- Tasks Area -->
+<<<<<<< HEAD
                         <div>
 
                             <div class="d-flex justify-content-between align-items-center mb-3">
@@ -287,6 +322,41 @@
                                     <article class="card task-card linked-task-card task kanban-card"
                                              id="task-@task.Id" data-task-id="@task.Id" data-archive-title="@task.Title"
                                              tabindex="-1" aria-label="@task.Title">
+=======
+                        <div class="card-body bg-light">
+
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <span class="text-muted small kanban-count">
+                                    @columnTasks.Count task(s)@(column.WipLimit.HasValue ? $" / WIP limit {column.WipLimit}" : "")
+                                </span>
+
+                                @if (Model.CanAddTask(column.Id))
+                                {
+                                    <a asp-controller="Task"
+                                       asp-action="Create"
+                                       asp-route-boardColumnId="@column.Id"
+                                       class="btn btn-sm btn-primary">
+                                        <i class="bi bi-plus-lg"></i> Add Task
+                                    </a>
+                                }
+                            </div>
+
+                            <div class="kanban-dropzone d-flex flex-column gap-3"
+                                 data-column-id="@column.Id"
+                                 data-wip-limit="@column.WipLimit">
+
+                                <div class="kanban-empty text-center py-4">
+                                    <i class="bi bi-inbox display-5 text-muted"></i>
+                                    <p class="text-muted mt-2 mb-0">
+                                        No tasks in this column yet.
+                                    </p>
+                                </div>
+
+                                @foreach (var task in columnTasks.OrderBy(t => t.Position))
+                                {
+                                    <div class="card border shadow-sm kanban-card"
+                                         data-task-id="@task.Id">
+>>>>>>> other-repo/feature/ai-workspace-builder
                                         <div class="card-body">
 
                                             <div class="d-flex justify-content-between align-items-start">
@@ -294,18 +364,33 @@
                                                     <a asp-controller="Task"
                                                        asp-action="Details"
                                                        asp-route-id="@task.Id"
+<<<<<<< HEAD
                                                        draggable="false"
                                                        class="text-decoration-none">
+=======
+                                                       class="text-decoration-none text-dark">
+>>>>>>> other-repo/feature/ai-workspace-builder
                                                         @task.Title
                                                     </a>
                                                 </h6>
 
+<<<<<<< HEAD
                                                 <span class="badge bg-success" data-task-completed hidden="@(!task.IsCompleted)">Completed</span>
+=======
+                                                @if (task.IsCompleted)
+                                                {
+                                                    <span class="badge bg-success">Completed</span>
+                                                }
+>>>>>>> other-repo/feature/ai-workspace-builder
                                             </div>
 
                                             <div class="mb-2">
                                                 <span class="badge bg-secondary">
+<<<<<<< HEAD
                                                     Priority · @task.Priority
+=======
+                                                    @task.Priority
+>>>>>>> other-repo/feature/ai-workspace-builder
                                                 </span>
                                             </div>
 
@@ -317,11 +402,18 @@
                                                 </small>
                                             }
 
+<<<<<<< HEAD
                                             <div class="d-flex flex-wrap gap-2 mt-3">
                                                 <a asp-controller="Task"
                                                    asp-action="Details"
                                                    asp-route-id="@task.Id"
                                                    draggable="false"
+=======
+                                            <div class="d-flex gap-2 mt-3">
+                                                <a asp-controller="Task"
+                                                   asp-action="Details"
+                                                   asp-route-id="@task.Id"
+>>>>>>> other-repo/feature/ai-workspace-builder
                                                    class="btn btn-sm btn-outline-secondary">
                                                     Details
                                                 </a>
@@ -331,11 +423,15 @@
                                                     <a asp-controller="Task"
                                                        asp-action="Edit"
                                                        asp-route-id="@task.Id"
+<<<<<<< HEAD
                                                        draggable="false"
+=======
+>>>>>>> other-repo/feature/ai-workspace-builder
                                                        class="btn btn-sm btn-outline-primary">
                                                         Edit
                                                     </a>
 
+<<<<<<< HEAD
                                                     <partial name="_ArchiveTaskButton" model="task.Id" />
                                                 }
                                                 @if (canMoveTasks)
@@ -344,11 +440,28 @@
                                                             aria-haspopup="dialog" aria-label="Move task: @task.Title" hidden>
                                                         Move task
                                                     </button>
+=======
+                                                    <form asp-controller="Task"
+                                                          asp-action="Archive"
+                                                          asp-route-id="@task.Id"
+                                                          method="post">
+                                                        @Html.AntiForgeryToken()
+
+                                                        <button type="submit"
+                                                                class="btn btn-sm btn-outline-warning">
+                                                            Archive
+                                                        </button>
+                                                    </form>
+>>>>>>> other-repo/feature/ai-workspace-builder
                                                 }
                                             </div>
 
                                         </div>
+<<<<<<< HEAD
                                     </article>
+=======
+                                    </div>
+>>>>>>> other-repo/feature/ai-workspace-builder
                                 }
                             </div>
 
@@ -361,7 +474,11 @@
 
                                 <!-- Reorder column -->
                                 <div class="d-flex justify-content-between align-items-center mb-2">
+<<<<<<< HEAD
                                     <span class="small">
+=======
+                                    <span class="small text-muted">
+>>>>>>> other-repo/feature/ai-workspace-builder
                                         Position @(columnIndex + 1) of @orderedColumns.Count
                                     </span>
 
@@ -506,6 +623,7 @@
 
     </div>
 
+<<<<<<< HEAD
     @if (canMoveTasks)
     {
         <dialog id="kanban-move-dialog" class="kanban-move-dialog" aria-labelledby="kanban-move-title">
@@ -536,3 +654,31 @@
     <script src="~/js/card-interaction.js" asp-append-version="true" defer></script>
     <script src="~/js/kanban.js" asp-append-version="true" defer></script>
 }
+=======
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/dragula/3.7.3/dragula.min.css" />
+
+    <style>
+        .kanban-dropzone {
+            min-height: 80px;
+        }
+
+            .kanban-dropzone:has(.kanban-card) > .kanban-empty {
+                display: none;
+            }
+
+        .kanban-card {
+            cursor: grab;
+        }
+
+        .kanban-dragging {
+            opacity: 0.6;
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/dragula/3.7.3/dragula.min.js"></script>
+    <script src="~/js/kanban.js" asp-append-version="true"></script>
+}
+>>>>>>> other-repo/feature/ai-workspace-builder

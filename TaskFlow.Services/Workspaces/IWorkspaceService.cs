@@ -42,6 +42,7 @@ public interface IWorkspaceService
         Guid membershipId,
         string actorUserId);
 
+<<<<<<< HEAD
     // Archived workspaces the user could restore (the workspaces they own).
     Task<IReadOnlyList<WorkspaceListItem>> GetArchivedWorkspacesAsync(
         string userId);
@@ -61,5 +62,28 @@ public interface IWorkspaceService
 
     Task<WorkspaceOperationResult> RestoreWorkspaceAsync(
         Guid workspaceId,
+=======
+
+    // Edit, archive and restore the workspace itself. Edit is for Owners and
+    // Admins; archive and restore are for the Owner (WorkspaceManagementRules).
+    Task<WorkspaceMemberOperationResult> UpdateWorkspaceAsync(
+        Guid workspaceId,
+        string actorUserId,
+        string name,
+        string? description);
+
+    // Archiving never deletes anything: the workspace, its teams, projects
+    // and boards stay as they are and simply stop appearing in normal lists.
+    Task<WorkspaceMemberOperationResult> ArchiveWorkspaceAsync(
+        Guid workspaceId,
+        string actorUserId);
+
+    Task<WorkspaceMemberOperationResult> UnarchiveWorkspaceAsync(
+        Guid workspaceId,
+        string actorUserId);
+
+    // Archived workspaces the user is an active Owner or Admin of.
+    Task<IReadOnlyList<ArchivedWorkspaceItem>> GetArchivedWorkspacesAsync(
+>>>>>>> other-repo/feature/ai-workspace-builder
         string userId);
 }

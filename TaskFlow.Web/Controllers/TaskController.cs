@@ -1,5 +1,4 @@
-﻿
-using Microsoft.AspNetCore.Authorization;
+﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using TaskFlow.Services.Tasks;
 using TaskFlow.Services.Tasks.Models;
@@ -7,6 +6,11 @@ using TaskFlow.Web.Models.Tasks;
 using System.Security.Claims;
 using TaskFlow.Services.Tasks.Assignments;
 using TaskFlow.Web.Models.Task;
+using TaskFlow.Services.Tasks.Comments;
+using TaskFlow.Services.Tasks.Subtasks;
+using TaskFlow.Services.Tasks.Checklists;
+using TaskFlow.Services.Tasks.Labels;
+using TaskFlow.Services.Tasks.TimeTracking;
 using TaskFlow.Services.Tasks.Assignments.Models;
 using TaskFlow.Services.Tasks.Checklists;
 using TaskFlow.Services.Tasks.Comments;
@@ -20,14 +24,23 @@ public class TaskController : Controller
 {
     private readonly ITaskService _taskService;
     private readonly ITaskAssignmentService _taskAssignmentService;
+<<<<<<< HEAD
     private readonly IChecklistService _checklistService;
     private readonly ITaskCommentService _commentService;
     private readonly ISubtaskService _subtaskService;
     private readonly ITimeTrackingService _timeTrackingService;
+=======
+    private readonly ITaskCommentService _taskCommentService;
+    private readonly IChecklistService _checklistService;
+    private readonly ISubtaskService _subtaskService;
+    private readonly ILabelService _labelService;
+    private readonly ITimeTrackingService _timeService;
+>>>>>>> other-repo/feature/ai-workspace-builder
 
     public TaskController(
         ITaskService taskService,
         ITaskAssignmentService taskAssignmentService,
+<<<<<<< HEAD
         IChecklistService checklistService,
         ITaskCommentService commentService,
         ISubtaskService subtaskService,
@@ -39,6 +52,21 @@ public class TaskController : Controller
         _commentService = commentService;
         _subtaskService = subtaskService;
         _timeTrackingService = timeTrackingService;
+=======
+        ITaskCommentService taskCommentService,
+        IChecklistService checklistService,
+        ISubtaskService subtaskService,
+        ILabelService labelService,
+        ITimeTrackingService timeService)
+    {
+        _taskService = taskService;
+        _taskAssignmentService = taskAssignmentService;
+        _taskCommentService = taskCommentService;
+        _checklistService = checklistService;
+        _subtaskService = subtaskService;
+        _labelService = labelService;
+        _timeService = timeService;
+>>>>>>> other-repo/feature/ai-workspace-builder
     }
 
     private string? GetCurrentUserId()
@@ -69,7 +97,7 @@ public class TaskController : Controller
     }
 
     // GET: /Task/Details/{id}
-    public async Task<IActionResult> Details(Guid id)
+    public async Task<IActionResult> Details(Guid id, int commentPage = 1)
     {
         var userId = GetCurrentUserId();
 
@@ -80,8 +108,9 @@ public class TaskController : Controller
 
         if (task == null)
             return NotFound();
+
         var assignmentDetails =
-    await _taskAssignmentService.GetAssignmentDetailsAsync(id, userId);
+            await _taskAssignmentService.GetAssignmentDetailsAsync(id, userId);
 
         if (assignmentDetails == null)
             return NotFound();
@@ -91,6 +120,11 @@ public class TaskController : Controller
         ViewBag.Subtasks = await _subtaskService.GetItemsAsync(id, userId);
         ViewBag.TimeSummary = await _timeTrackingService.GetSummaryAsync(id, userId);
         ViewBag.AssignmentDetails = assignmentDetails;
+        ViewBag.Comments = await _taskCommentService.GetCommentsAsync(id, userId, commentPage);
+        ViewBag.Checklist = await _checklistService.GetAsync(id, userId);
+        ViewBag.Subtasks = await _subtaskService.GetAsync(id, userId);
+        ViewBag.Labels = await _labelService.GetForTaskAsync(id, userId);
+        ViewBag.Time = await _timeService.GetTaskTimeAsync(id, userId);
 
         return View(task);
     }
@@ -198,7 +232,8 @@ public class TaskController : Controller
             Priority = task.Priority,
             StartDate = task.StartDate,
             DueDate = task.DueDate,
-            EstimatedMinutes = task.EstimatedMinutes
+            EstimatedMinutes = task.EstimatedMinutes,
+            RowVersionBase64 = Convert.ToBase64String(task.RowVersion)
         };
 
         return View(model);
@@ -217,6 +252,22 @@ public class TaskController : Controller
         if (string.IsNullOrEmpty(userId))
             return Challenge();
 
+        byte[]? rowVersion = null;
+        if (!string.IsNullOrWhiteSpace(model.RowVersionBase64))
+        {
+            try
+            {
+                rowVersion = Convert.FromBase64String(model.RowVersionBase64);
+            }
+            catch (FormatException)
+            {
+                ModelState.AddModelError(
+                    string.Empty,
+                    "Invalid form state. Please refresh the page and try again.");
+                return View(model);
+            }
+        }
+
         var result = await _taskService.UpdateTaskAsync(
             model.Id,
             userId,
@@ -225,7 +276,8 @@ public class TaskController : Controller
             model.Priority,
             model.StartDate,
             model.DueDate,
-            model.EstimatedMinutes
+            model.EstimatedMinutes,
+            rowVersion
         );
 
         if (!result.Succeeded)
@@ -300,7 +352,6 @@ public class TaskController : Controller
             new { id = task.BoardId }
         );
     }
-
 
     // POST: /Task/Delete/{id}
     [HttpPost]
@@ -382,6 +433,7 @@ public class TaskController : Controller
             new { id = model.TaskId }
         );
     }
+<<<<<<< HEAD
 
     [HttpPost]
     [ValidateAntiForgeryToken]
@@ -499,3 +551,6 @@ public class TaskController : Controller
     }
 }
 
+=======
+}
+>>>>>>> other-repo/feature/ai-workspace-builder

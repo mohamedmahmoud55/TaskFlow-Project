@@ -16,6 +16,7 @@
         }
         <span class="badge text-bg-primary mt-2">@Model.CurrentUserRole</span>
     </div>
+<<<<<<< HEAD
     <div class="section-actions">
         <a asp-controller="Team" asp-action="Index" asp-route-workspaceId="@Model.Id" class="btn btn-primary">View teams <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
         <a href="#workspace-members" class="btn btn-outline-secondary">Members</a>
@@ -44,11 +45,33 @@
                   onsubmit="return confirm('Archive this workspace? It will be hidden from members until you restore it from Archived workspaces.');">
                 <button type="submit" class="archive-entry archive-item" aria-label="Archive workspace" title="Archive workspace">
                     <i class="bi bi-archive" aria-hidden="true"></i>
+=======
+    <div class="d-flex flex-wrap align-items-center gap-2">
+        <span class="badge text-bg-primary fs-6">@Model.CurrentUserRole</span>
+
+        @if (Model.CanEdit)
+        {
+            <a asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-pencil me-1"></i>Edit
+            </a>
+        }
+
+        @if (Model.CanArchive)
+        {
+            <form asp-action="Archive" asp-route-id="@Model.Id" method="post" class="d-inline"
+                  onsubmit="return confirm('Archive this workspace? It will be hidden from all members, but nothing is deleted and you can restore it later.');">
+                <button type="submit" class="btn btn-outline-danger btn-sm">
+                    <i class="bi bi-archive me-1"></i>Archive
+>>>>>>> other-repo/feature/ai-workspace-builder
                 </button>
             </form>
         }
     </div>
+<<<<<<< HEAD
 </header>
+=======
+</div>
+>>>>>>> other-repo/feature/ai-workspace-builder
 
 @if (TempData["Success"] is not null)
 {

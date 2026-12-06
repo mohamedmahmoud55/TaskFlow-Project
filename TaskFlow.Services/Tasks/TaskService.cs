@@ -1,5 +1,4 @@
-﻿
-using Microsoft.EntityFrameworkCore;
+﻿using Microsoft.EntityFrameworkCore;
 using TaskFlow.Data.Context;
 using TaskFlow.Data.Entities;
 using TaskFlow.Data.Enums;
@@ -295,13 +294,11 @@ public sealed class TaskService : ITaskService
 
         var details = await query
             .Select(task => new TaskDetails
-               {
+            {
                 Id = task.Id,
-              
                 BoardColumnId = task.BoardColumnId,
                 BoardId = task.BoardColumn.BoardId,
                 ProjectId = task.BoardColumn.Board.ProjectId,
-
                 CreatedByUserId = task.CreatedByUserId,
                 Title = task.Title,
                 Description = task.Description,
@@ -315,7 +312,8 @@ public sealed class TaskService : ITaskService
                 CompletedAt = task.CompletedAt,
                 IsArchived = task.IsArchived,
                 ColumnName = task.BoardColumn.Name,
-                IsCompleted = task.BoardColumn.IsCompleted
+                IsCompleted = task.BoardColumn.IsCompleted,
+                RowVersion = task.RowVersion
             })
             .SingleOrDefaultAsync();
 
@@ -495,7 +493,8 @@ public sealed class TaskService : ITaskService
         TaskPriority priority,
         DateTime? startDate,
         DateTime? dueDate,
-        int? estimatedMinutes)
+        int? estimatedMinutes,
+        byte[]? rowVersion = null)
     {
         if (taskId == Guid.Empty ||
             string.IsNullOrWhiteSpace(userId))
@@ -547,6 +546,11 @@ public sealed class TaskService : ITaskService
             return TaskUpdateResult.Invalid(validationError);
         }
 
+        if (rowVersion is { Length: > 0 })
+        {
+            _dbContext.Entry(task).Property(t => t.RowVersion).OriginalValue = rowVersion;
+        }
+
         task.Title = trimmedTitle;
         task.Description = normalizedDescription;
         task.Priority = priority;
@@ -567,7 +571,12 @@ public sealed class TaskService : ITaskService
         }
         catch (DbUpdateConcurrencyException)
         {
+<<<<<<< HEAD
             return TaskUpdateResult.Conflict();
+=======
+            return TaskUpdateResult.Failed(
+                "This task was modified by another user while you were editing it. Please refresh the page and try again.");
+>>>>>>> other-repo/feature/ai-workspace-builder
         }
         catch (DbUpdateException)
         {
